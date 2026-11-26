@@ -6,7 +6,7 @@ from app import ingest, report
 def write_report(path, body):
     path.write_text(
         '<testsuites><testsuite name="pytest">'
-        '<testcase classname="tests.test_a" name="test_x" time=0.01>'
+        '<testcase classname="tests.test_a" name="test_x" time="0.01">'
         f"{body}"
         "</testcase></testsuite></testsuites>",
         encoding="utf-8",
