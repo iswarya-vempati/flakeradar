@@ -1,4 +1,5 @@
 # flakeradar
+![tests](https://github.com/iswarya-vempati/flakeradar/actions/workflows/tests.yml/badge.svg)
 when we perform a test on a code sometimes it passes and sometimes it fails so our flakeradar will maintain a record of these test results
 
 FlakeRadar
