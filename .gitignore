@@ -6,3 +6,6 @@ __pycache__/
 .env
 .idea/
 scratch/
+.coverage
+htmlcov/
+reports/
