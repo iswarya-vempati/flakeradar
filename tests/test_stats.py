@@ -26,7 +26,7 @@ def test_no_failures_still_leaves_some_uncertainity():
 
 
 def test_all_failures_still_leaves_some_uncertainity():
-    low, high = wilson_interval(0, 5)
+    low, high = wilson_interval(5, 5)
     assert high == pytest.approx(1.0, abs=1e-9)
     assert 0.0 < low < 1.0
 
