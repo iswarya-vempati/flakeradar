@@ -11,6 +11,11 @@ class FindingOut(BaseModel):
     inconsistent_groups: int
     verdict: str
     evidence: str
+    failure_rate: float
+    rate_low: float
+    rate_high: float
+    confidence: str
+    trend: str
 
 
 class HistoryItem(BaseModel):
