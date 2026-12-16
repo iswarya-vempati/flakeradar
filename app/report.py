@@ -41,12 +41,18 @@ def format_report(
             f"   Failed {finding.failures} of {finding.runs} runs; "
             f"result changed {finding.transitions} time(s)."
         )
+        lines.append(
+            f"   Failure rate: {finding.failure_rate:.0%} "
+            f"(95% range {finding.rate_low:.0%} to {finding.rate_high:.0%}). "
+            f"Confidence: {finding.confidence}. Trend: {finding.trend}."
+        )
         lines.append(f"   Evidence: {finding.evidence}")
 
     hidden = len(candidates) - top
     if hidden > 0:
         lines.append(f"... and {hidden} more. Use --top or --all to see more.")
     lines.append("")
+    lines.append("Confidence shows how much data supports the failure rate.")
     lines.append("These verdicts are evidence-based hints, not proof.")
     return "\n".join(lines)
 

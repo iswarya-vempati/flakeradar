@@ -72,3 +72,24 @@ def test_report_from_a_real_database():
         add_results(conn, run_id, [case])
     text = format_report(analyze_all(conn))
     assert "[FLAKY] tests.test_a::test_x" in text
+
+
+def test_report_shows_failure_rate_range_and_confidence():
+    finding = Finding(
+        test_id="t::flaky_one",
+        runs=5,
+        failures=2,
+        transitions=3,
+        inconsistent_groups=1,
+        verdict="flaky",
+        evidence="e",
+        failure_rate=0.4,
+        rate_low=0.12,
+        rate_high=0.77,
+        confidence="low",
+        trend="unknown",
+    )
+    text = format_report([finding])
+    assert "Failure rate: 40% (95% range 12% to 77%)" in text
+    assert "Confidence: low" in text
+    assert "Trend: unknown" in text
