@@ -1,3 +1,5 @@
+import pytest
+
 from app.db import connect, init_db
 from app.detector import analyze, analyze_all
 from app.models import CaseResult
@@ -103,3 +105,44 @@ def test_analyze_all_ranks_flaky_first():
     findings = analyze_all(conn)
     assert [f.verdict for f in findings] == ["flaky", "stable"]
     assert findings[0].test_id == "tests.test_a::test_flaky"
+
+
+def test_finding_reports_failure_rate_and_range():
+    rows = [row("failed")] * 2 + [row("passed")] * 3
+    finding = analyze("tests.test_a::test_x", rows)
+    assert finding.failure_rate == pytest.approx(0.4)
+    assert finding.rate_low < 0.4 < finding.rate_high
+    assert finding.confidence == "low"
+
+
+def test_confidence_grows_with_more_runs():
+    few = analyze("t::x", [row("failed")] * 3 + [row("passed")] * 7)
+    many = analyze("t::x", [row("failed")] * 12 + [row("passed")] * 28)
+    assert few.confidence == "medium"
+    assert many.confidence == "high"
+
+
+def test_trend_is_included_when_history_is_long_enough():
+    outcomes = ["passed"] * 10 + ["failed"] * 5 + ["passed"] * 5
+    finding = analyze("t::x", [row(outcome) for outcome in outcomes])
+    assert finding.trend == "worsening"
+
+
+def test_no_runs_gives_a_full_range():
+    finding = analyze("t::x", [row("skipped")] * 3)
+    assert (finding.rate_low, finding.rate_high) == (0.0, 1.0)
+    assert finding.confidence == "low"
+
+
+def test_raning_prefers_strong_evidence_over_raw_failure_count():
+    conn = make_conn()
+    outcomes_a = ["failed"] * 6 + ["passed"] * 54
+    outcomes_b = ["failed"] * 4 + ["passed"] * 4
+    for index in range(60):
+        run_id = add_run(conn, commit_sha="a1")
+        cases = [CaseResult("t", "test_a", outcomes_a[index], 0.01)]
+        if index < 8:
+            cases.append(CaseResult("t", "test_b", outcomes_b[index], 0.01))
+        add_results(conn, run_id, cases)
+    findings = analyze_all(conn)
+    assert [f.test_id for f in findings] == ["t::test_b", "t::test_a"] 

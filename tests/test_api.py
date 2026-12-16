@@ -99,3 +99,10 @@ def test_missing_database_gives_503(tmp_path, monkeypatch):
     response = client.get("/tests")
     assert response.status_code == 503
     assert "Database file not found" in response.json()["detail"]
+
+
+def test_api_includes_confidence_fields(conn):
+    seed(conn)
+    data = client.get("/tests", params={"verdict": "flaky"}).json()[0]
+    assert 0.0 <= data["rate_low"] <= data["failure_rate"] <= data["rate_high"] <= 1.0
+    assert data["confidence"] in {"low", "medium", "high"}

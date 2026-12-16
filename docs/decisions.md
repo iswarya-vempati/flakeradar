@@ -23,3 +23,22 @@ When a test's result changes across different commits, the code itself may have 
 
 3. What are the limitations of this detector?
 The detector considers only recorded conditions. Changes in libraries, machine load, or execution time may go unnoticed. Missing environment information may also affect how runs are grouped. The minimum requirement of five runs is a judgment-based threshold, not a proven confidence measure. Additionally, analyzing every test may become slower as the database grows.
+
+Decision: Confidence Range and Trend
+
+1. Why did we use a range instead of only failure rate?
+Failure rate tells us how many times a test failed compared to the total number of runs. But just knowing the failure rate is not always enough.
+For example, a test that failed 1 out of 3 runs and another test that failed 10 out of 30 runs both have a 33% failure rate. But the second test has more runs, so we have more information about it. That is why we use a 95% Wilson confidence interval. It gives a range instead of just one value. When there are more runs, the range usually becomes smaller.
+
+2. Why do we rank tests using the lower value of the range?
+We rank tests using rate_low instead of just counting the number of failures. This helps us give priority to tests that have stronger evidence of being unrealiable. For example, a test that failed 4 out of 8 runs can rank higher than a test that failed 6 out of 60 runs, even though the second test has more failures.
+
+3. About the threshold values
+We use following values in the project:
+HIGH_CONFIDENCE_WIDTH = 0.30
+MEDIUM_CONFIDENCE_WIDTH = 0.55
+RECENT_WINDOW = 10
+These values are selected based on my understanding. They are not fixed scientifically proven values. We can change them later after testing with real-world data.
+
+4. Limitations
+The confidence range assumes that every test run is independent. But in real situations, multiple test runs can fail because of the same network or environment problem. So, the actual uncertainity may be greater than the calculated range. Also, high confidence does not always mean that the result is correct. It only means that we have more data to support the result.
