@@ -74,6 +74,13 @@ What you’ll learn by building it: working with a database, building an API, ha
 
 ## API
 FlakeRadar provides a REST API using FasrAPI. it allows other programs and browsers to access test results, check flaky tests, and view reports.
+Each finding also provides some additional information:
+-> failure_rate: percentage of test runs that failed
+-> rate_low: Lower value of the confidence range
+-> rate_high: Upper value of the confidence range
+-> confidence: Shows whether the available data has low, medium or high confidence.
+-> trend: Shoes whether the test is improving, worsening, steady or unknown.
+These details help us understand test failures better and identify which tests need more attention.
 
 ### Start the API server
 Point the API to your database using FLAKERADAR_DB, then run: 
