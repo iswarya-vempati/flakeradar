@@ -2,6 +2,7 @@ import sqlite3
 from dataclasses import dataclass
 
 from app.repository import get_history, list_test_ids
+from app.stats import confidence_label, trend, wilson_interval
 
 MIN_RUNS = 5
 FAIL_OUTCOMES = {"failed", "error"}
@@ -24,6 +25,11 @@ class Finding:
     inconsistent_groups: int
     verdict: str
     evidence: str
+    failure_rate: float = 0.0
+    rate_low: float = 0.0
+    rate_high: float = 1.0
+    confidence: str = "low"
+    trend: str = "unknown"
 
 
 def analyze(test_id: str, rows: list) -> Finding:
@@ -40,6 +46,10 @@ def analyze(test_id: str, rows: list) -> Finding:
         conditions = (row["commit_sha"], row["python_version"], row["os"])
         seen_by_conditions.setdefault(conditions, set()).add(failed)
     inconsistent = sum(1 for seen in seen_by_conditions.values() if len(seen) == 2)
+    failure_rate = failures / runs if runs else 0.0
+    rate_low, rate_high = wilson_interval(failures, runs)
+    confidence = confidence_label(rate_high - rate_low)
+    trend_label = trend(failed_flags)
 
     if inconsistent > 0:
         verdict = "flaky"
@@ -74,6 +84,11 @@ def analyze(test_id: str, rows: list) -> Finding:
         inconsistent_groups=inconsistent,
         verdict=verdict,
         evidence=evidence,
+        failure_rate=failure_rate,
+        rate_low=rate_low,
+        rate_high=rate_high,
+        confidence=confidence,
+        trend=trend_label,
     )
 
 
