@@ -101,6 +101,7 @@ def analyze_all(conn: sqlite3.Connection) -> list[Finding]:
         findings,
         key=lambda finding: (
             VERDICT_ORDER[finding.verdict],
+            -finding.rate_low,
             -finding.failures,
             finding.test_id,
         ),
