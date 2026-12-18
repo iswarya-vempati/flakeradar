@@ -9,8 +9,8 @@ def make_client(handler, token=None):
     return GitHubClient(http, token=token)
 
 
-def run_json(run_id, attemp, sha="abc"):
-    return {"id": run_id, "run_attempt":attempt, "head_sha": sha, "name": "tests"}
+def run_json(run_id, attempt, sha="abc"):
+    return {"id": run_id, "run_attempt": attempt, "head_sha": sha, "name": "tests"}
 
 
 def job_json(name, conclusion):
@@ -23,7 +23,7 @@ def job_json(name, conclusion):
 
 def test_only_runs_with_retries_are_expanded():
     def handler(request):
-        path = request.utl.path
+        path = request.url.path
         if path == "/repos/o/r/actions/runs":
             runs = [run_json(1, 1), run_json(2,2)]
             return httpx.Response(200, json={"workflow_runs": runs})
