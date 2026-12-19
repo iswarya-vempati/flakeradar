@@ -21,6 +21,19 @@ CREATE TABLE IF NOT EXISTS results (
     duration REAL NOT NULL,
     message TEXT
 );
+
+CREATE TABLE IF NOT EXISTS ci_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    repo TEXT NOT NULL,
+    run_id INTEGER NOT NULL,
+    attempt INTEGER NOT NULL,
+    workflow_name TEXT NOT NULL,
+    head_sha TEXT NOT NULL,
+    job_name TEXT NOT NULL,
+    conclusion TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    UNIQUE (repo, run_id, attempt, job_name
+);
 """
 
 

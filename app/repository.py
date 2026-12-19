@@ -2,6 +2,7 @@ import sqlite3
 from typing import Optional
 
 from app.models import CaseResult
+from app.github_source import AttemptRecord
 
 
 def add_run(
@@ -70,3 +71,34 @@ def list_test_ids(conn: sqlite3.Connection) -> list[str]:
         "SELECT DISTINCT test_id FROM results ORDER BY test_id"
     ).fetchall()
     return [row["test_id"] for row in rows]
+
+
+def add_ci_attempts(conn: sqlite3.Connection, records: list[AttemptRecord]) -> int:
+    before = conn.total_changes
+    conn.executemany(
+        "INSERT OR IGNORE INTO ci_attempts "
+        "(repo, run_id, attempt, workflow_name, head_sha, job_name, "
+        "conclusion, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            {
+                r.repo,
+                r.run-id,
+                r.attempt,
+                r.workflow_name,
+                r.head_sha,
+                r.job_name,
+                r.conclusion,
+                r.started_at,
+            }
+            for r in records
+        ],
+    )
+    conn.commit()
+    return conn.total_changes - before
+
+
+def list_ci_attempts(conn: sqlite3.Connection, repo: str) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT * FROM ci_attempts WHERE repo = ? ORDER BY run_id, attempt, job_name",
+        (repo,),
+    ).fetchall()
