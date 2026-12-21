@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS ci_attempts (
     job_name TEXT NOT NULL,
     conclusion TEXT NOT NULL,
     started_at TEXT NOT NULL,
-    UNIQUE (repo, run_id, attempt, job_name
+    UNIQUE (repo, run_id, attempt, job_name)
 );
 """
 
