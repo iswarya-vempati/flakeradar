@@ -80,16 +80,16 @@ def add_ci_attempts(conn: sqlite3.Connection, records: list[AttemptRecord]) -> i
         "(repo, run_id, attempt, workflow_name, head_sha, job_name, "
         "conclusion, started_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         [
-            {
+            (
                 r.repo,
-                r.run-id,
+                r.run_id,
                 r.attempt,
                 r.workflow_name,
                 r.head_sha,
                 r.job_name,
                 r.conclusion,
                 r.started_at,
-            }
+            )
             for r in records
         ],
     )

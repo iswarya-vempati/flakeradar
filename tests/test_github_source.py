@@ -36,7 +36,7 @@ def test_only_runs_with_retries_are_expanded():
     records, summary = fetch_rerun_attempts(make_client(handler), "o/r")
     assert summary.runs_scanned == 2
     assert summary.runs_with_retries == 1
-    assert [(r.attempt, r.conslusion) for r in records] == [
+    assert [(r.attempt, r.conclusion) for r in records] == [
         (1, "failure"),
         (2, "success"),
     ]
@@ -84,7 +84,7 @@ def test_rate_limit_keeps_complete_runs_and_drops_partial_ones():
             attempt = path.split("/")[-2]
             conclusion = "failure" if attempt == "1" else "success"
             return httpx.Response(200, json={"jobs": [job_json("test", conclusion)]})
-        return httpx.response(
+        return httpx.Response(
             403,
             headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": "1700000000"},
             json={"message": "rate limit"},

@@ -93,7 +93,7 @@ def fetch_attempt_jobs(
 
 
 def fetch_rerun_attempts(
-        client: GitHubClient, repo: str, max_pages: int = 1
+    client: GitHubClient, repo: str, max_pages: int = 1
 ) -> tuple[list[AttemptRecord], ScanSummary]:
     summary = ScanSummary()
     records: list[AttemptRecord] = []
@@ -106,12 +106,12 @@ def fetch_rerun_attempts(
             runs = data.get("workflow_runs", [])
             summary.runs_scanned += len(runs)
             for run in runs:
-                attempts = run.get("run-attempt") or 1
+                attempts = run.get("run_attempt") or 1
                 if attempts <= 1:
                     continue
                 summary.runs_with_retries += 1
                 run_records = []
-                for attempt in range(1, attempt + 1):
+                for attempt in range(1, attempts + 1):
                     run_records.extend(fetch_attempt_jobs(client, repo, run, attempt))
                 records.extend(run_records)
             if len(runs) < PER_PAGE:
