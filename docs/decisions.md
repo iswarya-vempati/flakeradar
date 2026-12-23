@@ -42,3 +42,22 @@ These values are selected based on my understanding. They are not fixed scientif
 
 4. Limitations
 The confidence range assumes that every test run is independent. But in real situations, multiple test runs can fail because of the same network or environment problem. So, the actual uncertainity may be greater than the calculated range. Also, high confidence does not always mean that the result is correct. It only means that we have more data to support the result.
+
+Decision: Collecting GitHub CI Rerun History
+
+1. Why did we choose rerun history instead of test report files?
+We chose GitHub rerun history because downloading test report files requires authentication, even for public repositories. Also, these files are deleted after a certain period. Instead, we use GitHub's API to check whether a job failed in one attempt and passed in another attempt.
+
+2. Why do we consider attepts to be from the same code?
+When GitHub reruns a workflow, it uses the same commit (same version of code). So, if a job fails in the first attempt but passes in the second attempt, it may indicate that the job is unreliable.
+
+3. Why do we collect all atttempts of a run together?
+We collect all attempts of a run before saving them to the database. If the GitHub API rate limit is reached in the middle of collecting a run, we discard that runs incomplete data.
+
+4. Limitations
+-> out analysis works at the job level, not at the individual test level.
+-> A job may fail and pass again because of network problems, GitHub issues or other reasons. So, it is not always a flaky test.
+-> We only check runs that were rerun. We cannot calculate the actual failure rate.
+-> We can only collect up to 100 jobs for each attempt.
+-> GitHub has API request limits, especially when we do not use a token.
+-> The results are only hins about unreliable CI jobs, not proof of flaky tests.

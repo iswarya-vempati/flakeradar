@@ -99,3 +99,10 @@ Open `http://127.0.0.1:8000/docs` in your browser to explore and test all availa
 
 ### Important Note
 FlakeRadar's flaky verdicts are indicators of inconsistent test behaviour, not absolute proof that a test is flaky. The results should be reviewed along with their execution history and evidence.
+
+### GitHub CI History
+FlakeRadar can collect CI re-run hsitory from public GitHub repositories. It checks jobs that failed in one attempt and passed in another attempt on the same commit.
+Usage: python -m app.github_ci owner/name --max-pages 1
+Example: python -m app.github_ci pytest-dev/pytest --max-pages 1
+An optional FLAKERADAR_GITHUB_TOKEN environment variable can be used to increase the GitHub API request limit.
+Note: The results are job-level hints about unreliable CI behaviour. They do not identify individual flaky tests or prove that a job is flaky.
