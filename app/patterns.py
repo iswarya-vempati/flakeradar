@@ -46,3 +46,52 @@ def find_timeout_pattern(rows) -> Optional[PatternFinding]:
             "not why it happened."
         ),
     )
+
+
+def find_environment_patterns(rows) -> list[PatternFinding]:
+    findings = []
+    fields = (("python_version", "Python version"), ("os", "operating system"))
+    for field_name, label in fields:
+        runs = Counter()
+        fails = Counter()
+        for row in rows():
+            environment = value(row, field_name)
+            outcome = value(row, "outcome")
+            if environment is None or outcome == "skipped":
+                continue
+            runs[environment] += 1
+            if outcome in FAIL_OUTCOMES:
+                fails[environment] += 1
+        usable = sorted(env for env in runs if runs[env] >= MIN_RUNS_PER_ENVIRONMENT)
+        if len(usable) < 2:
+            continue
+        ranges = {env: wilson_interval(fails[env], runs[env]) for env in usable}
+        worst = max(usable, key=lambda env: ranges[env][0])
+        others = [env for env in usable if env != worst]
+        if not all(ranges[worst][0] > ranges[env][1] for env in others):
+            continue
+        details = "; ".join(
+            f"{env}: {fails[env]} of {runs[env]} runs failed "
+            f"({ranges[env][0]:.0%} to {ranges[env][1]:.0%})"
+            for env in usable
+        )
+        findings.append(
+            PatternFinding(
+                pattern="environment",
+                summary=f"Failures concentrate in one {label}: {worst}",
+                evidence=(
+                    f"{details}. Other things may differ between these runs, "
+                    "so this is a clue, not a cause."
+                ),
+            )
+        )
+    return findings
+
+
+def analyze_patterns(rows) -> list[PatternFinding]:
+    findings = []
+    timeout = find_timeout_pattern(rows)
+    if timeout is not None:
+        findings.append(timeout)
+    findings.extend(find_environment_patterns(rows))
+    return findings
