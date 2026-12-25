@@ -3,6 +3,7 @@ from app.detector import Finding, analyze_all
 from app.models import CaseResult
 from app.report import format_report
 from app.repository import add_results, add_run
+from app.patterns import PatternFinding
 
 
 def make_finding(test_id, verdict, failures=2, runs=5, transitions=3):
@@ -93,3 +94,13 @@ def test_report_shows_failure_rate_range_and_confidence():
     assert "Failure rate: 40% (95% range 12% to 77%)" in text
     assert "Confidence: low" in text
     assert "Trend: unknown" in text
+
+
+def test_report_shows_patterns():
+    finding = make_finding("t::flaky_one", "flaky")
+    finding.patterns = [
+        PatternFinding("timeout", "Failures mention a timeout", "3 of 3 failures")
+    ]
+    text = format_report([finding])
+    assert "Pattern (timeout): Failures mention a timeout." in text
+    assert "3 of 3 failures" in text

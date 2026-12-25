@@ -61,3 +61,16 @@ We collect all attempts of a run before saving them to the database. If the GitH
 -> We can only collect up to 100 jobs for each attempt.
 -> GitHub has API request limits, especially when we do not use a token.
 -> The results are only hins about unreliable CI jobs, not proof of flaky tests.
+
+Decision: Evidence Patterns
+
+FlakeRadar now checks for two patterns when analyzing flaky tests:
+1. Timeout pattern: Checks whether at least 2 failures mention a timeout and whether timeouts make up at least 50% of all failures.
+2. Environment pattern: Checks whether failures happen mpre often in a particular Python version or operating system. It compares failure-rate ranges and reports a pattern only when the ranges do not overlap.
+We use these checks to provide clues about possible failure patterns, not to prove their causes. If the environment ranges overlap, FlakeRadar does not report a pattern because the difference may not be strong enough. The thresholds(2 timeouts failures, 50% timeout share, and 5 runs per environment) are chosen settings and may need adjustment with real-world data.
+
+Limitations:
+-> Error messages may not always clearly identify timeouts.
+-> environment information is supplied through command-line labels, so incorrect labels can affect the results.
+-> A pattern shows a possible connection, not proof of the actual cause.
+-> Test-order failures and external-service problems are not checked.

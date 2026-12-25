@@ -106,3 +106,8 @@ Usage: python -m app.github_ci owner/name --max-pages 1
 Example: python -m app.github_ci pytest-dev/pytest --max-pages 1
 An optional FLAKERADAR_GITHUB_TOKEN environment variable can be used to increase the GitHub API request limit.
 Note: The results are job-level hints about unreliable CI behaviour. They do not identify individual flaky tests or prove that a job is flaky.
+
+### Evidence Patterns
+Timeout pattern: Detects when failure messages frequently mention timeouts.
+Environment pattern: Detects when failures are concentrated in a particular Python version or operating system.
+These patterns include supporting evidence and are clues, not proven causes. FlakeRadar reports them only when the available evidence is strong enough.

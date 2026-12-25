@@ -71,3 +71,14 @@ def test_list_test_ids_returns_each_test_once():
         case = CaseResult("tests.test_a", "test_x", "passed", 0.01)
         add_results(conn, run_id, [case])
     assert list_test_ids(conn) == ["tests.test_a::test_x"]
+
+
+def test_history_includes_the_failure_message():
+    conn = make_conn()
+    run_id = add_run(conn, commit_sha="a1")
+    case = CaseResult(
+        "tests.test_a", "test_x", "failed", 0.01, "TimeoutError: too slow"
+    )
+    add_results(conn, run_id, [case])
+    history = get_history(conn, "tests.test_a::test_x")
+    assert history[0]["message"] == "TimeoutError: too slow"

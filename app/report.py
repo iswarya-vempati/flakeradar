@@ -47,12 +47,18 @@ def format_report(
             f"Confidence: {finding.confidence}. Trend: {finding.trend}."
         )
         lines.append(f"   Evidence: {finding.evidence}")
+        for pattern in finding.patterns:
+            lines.append(
+                f"   Pattern ({pattern.pattern}): {pattern.summary}. "
+                f"{pattern.evidence}"
+            )
 
     hidden = len(candidates) - top
     if hidden > 0:
         lines.append(f"... and {hidden} more. Use --top or --all to see more.")
     lines.append("")
     lines.append("Confidence shows how much data supports the failure rate.")
+    lines.append("Patterns are clues backed by evidence, not proven causes.")
     lines.append("These verdicts are evidence-based hints, not proof.")
     return "\n".join(lines)
 
