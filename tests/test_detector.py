@@ -145,4 +145,15 @@ def test_raning_prefers_strong_evidence_over_raw_failure_count():
             cases.append(CaseResult("t", "test_b", outcomes_b[index], 0.01))
         add_results(conn, run_id, cases)
     findings = analyze_all(conn)
-    assert [f.test_id for f in findings] == ["t::test_b", "t::test_a"] 
+    assert [f.test_id for f in findings] == ["t::test_b", "t::test_a"]
+
+
+def test_finding_includes_timeout_pattern():
+    timeouts = [dict(row("failed"), message="TimeoutError: timed out")] * 3
+    finding = analyze("t::x", timeouts + [row("passed")] * 4)
+    assert [p.pattern for p in finding.patterns] == ["timeout"]
+
+
+def test_finding_without_patterns_has_an_empty_list():
+    finding = analyze("t::x", [row("passed")] * 6)
+    assert finding.patterns == []
