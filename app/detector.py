@@ -1,8 +1,9 @@
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.repository import get_history, list_test_ids
 from app.stats import confidence_label, trend, wilson_interval
+from app.patterns import PatternFinding, analyze_patterns
 
 MIN_RUNS = 5
 FAIL_OUTCOMES = {"failed", "error"}
@@ -30,6 +31,7 @@ class Finding:
     rate_high: float = 1.0
     confidence: str = "low"
     trend: str = "unknown"
+    patterns: list[PatternFinding] = field(default_factory_list)
 
 
 def analyze(test_id: str, rows: list) -> Finding:
@@ -50,6 +52,7 @@ def analyze(test_id: str, rows: list) -> Finding:
     rate_low, rate_high = wilson_interval(failures, runs)
     confidence = confidence_label(rate_high - rate_low)
     trend_label = trend(failed_flags)
+    patterns = analyze_patterns(executed)
 
     if inconsistent > 0:
         verdict = "flaky"
@@ -89,6 +92,7 @@ def analyze(test_id: str, rows: list) -> Finding:
         rate_high=rate_high,
         confidence=confidence,
         trend=trend_label,
+        patterns=patterns,
     )
 
 
