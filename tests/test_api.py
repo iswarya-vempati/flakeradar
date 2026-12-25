@@ -106,3 +106,15 @@ def test_api_includes_confidence_fields(conn):
     data = client.get("/tests", params={"verdict": "flaky"}).json()[0]
     assert 0.0 <= data["rate_low"] <= data["failure_rate"] <= data["rate_high"] <= 1.0
     assert data["confidence"] in {"low", "medium", "high"}
+
+
+def test_api_includes_a_patterns_field(conn):
+    seed(conn)
+    data = client.get("/tests", params={"verdict": "flaky"}).json()[0]
+    assert data["patterns"] == []
+
+
+def test_history_items_include_the_message(conn):
+    seed(conn)
+    data = client.get("/tests/tests.test_a::test_flaky").json()
+    assert "message" in data["history"][0]
