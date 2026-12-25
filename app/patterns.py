@@ -54,7 +54,7 @@ def find_environment_patterns(rows) -> list[PatternFinding]:
     for field_name, label in fields:
         runs = Counter()
         fails = Counter()
-        for row in rows():
+        for row in rows:
             environment = value(row, field_name)
             outcome = value(row, "outcome")
             if environment is None or outcome == "skipped":

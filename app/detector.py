@@ -31,7 +31,7 @@ class Finding:
     rate_high: float = 1.0
     confidence: str = "low"
     trend: str = "unknown"
-    patterns: list[PatternFinding] = field(default_factory_list)
+    patterns: list[PatternFinding] = field(default_factory=list)
 
 
 def analyze(test_id: str, rows: list) -> Finding:
