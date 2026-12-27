@@ -97,7 +97,7 @@ def main() -> None:
     )
     print(
         f"Tests: {args.tests}, runs per test: {args.runs}, "
-        f"result rows: {args.test * args.runs}"
+        f"result rows: {args.tests * args.runs}"
     )
     print(f"Index on results.test_id: {'yes' if has_index else 'no'}")
     print(f"Building the data: {build_seconds:.2f} s")
