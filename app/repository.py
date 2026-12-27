@@ -45,18 +45,19 @@ def add_results(
     )
     conn.commit()
 
+
+HISTORY_QUERY = """
+    SELECT results.outcome, results.duration, results.message,
+           runs.commit_sha, runs.python_version, runs.os, runs.created_at
+    FROM results
+    JOIN runs ON runs.id = results.run_id
+    WHERE results.test_id = ?
+    ORDER BY runs.id
+"""
+
+
 def get_history(conn: sqlite3.Connection, test_id: str) -> list[sqlite3.Row]:
-    return conn.execute(
-        """
-        SELECT results.outcome, results.duration, results.message,
-               runs.commit_sha, runs.python_version, runs.os, runs.created_at
-        FROM results
-        JOIN runs ON runs.id = results.run_id
-        WHERE results.test_id = ?
-        ORDER BY runs.id
-        """,
-        (test_id,),
-    ).fetchall()
+    return conn.execute(HISTORY_QUERY, (test_id,)).fetchall()
 
 
 def run_exists(conn: sqlite3.Connection, report_hash: str) -> bool:
