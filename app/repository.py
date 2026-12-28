@@ -12,18 +12,23 @@ def add_run(
     os_name: Optional[str] = None,
     attempt: int = 1,
     report_hash: Optional[str] = None,
+    commit: bool = True
 ) -> int:
     cursor = conn.execute(
         "INSERT INTO runs (commit_sha, python_version, os, attempt, report_hash) "
         "VALUES (?, ?, ?, ?, ?)",
         (commit_sha, python_version, os_name, attempt, report_hash),  
     )
-    conn.commit()
+    if commit:
+        conn.commit()
     return cursor.lastrowid
 
 
 def add_results(
-    conn: sqlite3.Connection, run_id: int, results: list[CaseResult]
+    conn: sqlite3.Connection, 
+    run_id: int, 
+    results: list[CaseResult],
+    commit: bool = True,
 ) -> None:
     rows = [
         (
@@ -43,7 +48,8 @@ def add_results(
         "VALUES (?, ?, ?, ?, ?, ?, ?)",
         rows,
     )
-    conn.commit()
+    if commit:
+        conn.commit()
 
 
 HISTORY_QUERY = """
