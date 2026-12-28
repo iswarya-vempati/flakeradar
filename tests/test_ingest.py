@@ -1,3 +1,4 @@
+import pytest
 import os
 
 from app.db import connect, init_db
@@ -65,4 +66,21 @@ def test_loading_a_folder_twice_skips_everything(tmp_path):
     write_report(tmp_path / "two.xml", FAIL)
     ingest_folder(conn, tmp_path, commit_sha="a1")
     loaded, skipped = ingest_folder(conn, tmp_path, commit_sha="a1")
-    assert (loaded, skipped) == (0, 2) 
+    assert (loaded, skipped) == (0, 2)
+
+
+def test_failed_load_leaves_no_partial_run(tmp_path, monkeypatch):
+    conn = make_conn()
+    report = tmp_path / "run_1.xml"
+    write_report(report, PASS)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("disk full")
+
+    monkeypatch.setattr("app.ingest.add_results", broken)
+    with pytest.raises(RuntimeError):
+        ingest_report(conn, report, commit_sha="a1")
+    assert conn.execute("SELECT COUNT(*) FROM runs").fetchone()[0] == 0
+
+    monkeypatch.undo()
+    assert ingest_report(conn, report, commit_sha="a1") is not None
