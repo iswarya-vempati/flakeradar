@@ -12,6 +12,7 @@ from app.detector import VERDICT_ORDER, analyze, analyze_all
 from app.schemas import FindingDetail, FindingOut
 from app.report import format_report
 
+MAX_TEST_ID_LENGTH = 500
 app = FastAPI(title="FlakeRadar")
 
 
@@ -48,6 +49,8 @@ def list_tests(
 
 @app.get("/tests/{test_id:path}", response_model=FindingDetail)
 def get_test(test_id: str, conn=Depends(get_conn)):
+    if len(test_id) > MAX_TEST_ID_LENGTH:
+        raise HTTPException(status_code=422, detail="Test id is too long")
     rows = get_history(conn, test_id)
     if not rows:
         raise HTTPException(status_code=404, detail=f"No results for test: {test_id}")
