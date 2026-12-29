@@ -5,6 +5,7 @@ from app.db import connect, init_db
 from app.main import app, get_conn
 from app.models import CaseResult
 from app.repository import add_results, add_run
+from app.ratelimit import limiter
 
 client = TestClient(app)
 
@@ -128,3 +129,16 @@ def test_overlong_test_id_is_rejected(conn):
 def test_test_id_at_the_limit_is_accepted(conn):
     response = client.get("/tests/" + "x" * 500)
     assert response.status_code == 404
+
+
+def test_too_many_requests_get_429(conn, monkeypatch):
+    monkeypatch.setattr(limiter, "limit", 3)
+    responses = [client.get("/tests") for _ in range(5)]
+    assert [r.status_code for r in responses] == [200, 200, 200, 429, 429]
+    assert int(responses[-1].headers["retry-after"]) >= 1
+
+
+def test_health_is_not_rate_limited(conn, monkeypatch):
+    monkeypatch.setattr(limiter, "limit", 1)
+    codes = [client.get("/health").status_code for _ in range(3)]
+    assert codes == [200, 200, 200]
