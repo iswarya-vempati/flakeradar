@@ -118,3 +118,13 @@ def test_history_items_include_the_message(conn):
     seed(conn)
     data = client.get("/tests/tests.test_a::test_flaky").json()
     assert "message" in data["history"][0]
+
+
+def test_overlong_test_id_is_rejected(conn):
+    response = client.get("/tests/" + "x" * 501)
+    assert response.status_code == 422
+
+
+def test_test_id_at_the_limit_is_accepted(conn):
+    response = client.get("/tests/" + "x" * 500)
+    assert response.status_code == 404

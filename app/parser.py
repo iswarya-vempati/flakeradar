@@ -31,5 +31,3 @@ def parse_junit_xml(path: str) -> list[CaseResult]:
             )
         )
     return results
-
-
