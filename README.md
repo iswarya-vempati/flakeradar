@@ -111,3 +111,6 @@ Note: The results are job-level hints about unreliable CI behaviour. They do not
 Timeout pattern: Detects when failure messages frequently mention timeouts.
 Environment pattern: Detects when failures are concentrated in a particular Python version or operating system.
 These patterns include supporting evidence and are clues, not proven causes. FlakeRadar reports them only when the available evidence is strong enough.
+
+### Performance and Security
+FlakeRadar uses a database index for faster history lookups and transactions for safe data loading. It also uses defusedxml for XML protection, validates test ID length,a nd limits API requests. The rate limit can be configured using FLAKERADAR_RATE_LIMIT (default: 60 requests per minute). When the limit is exceeded, the API returns "429 Too Many Requests with a Retry-After" header.

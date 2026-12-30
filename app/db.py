@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS results (
     message TEXT
 );
 
+CREATE INDEX IF NOT EXISTS idx_results_test_id ON results (test_id);
+
 CREATE TABLE IF NOT EXISTS ci_attempts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     repo TEXT NOT NULL,

@@ -1,3 +1,5 @@
+import pytest
+from defusedxml import EntitiesForbidden
 from app.parser import parse_junit_xml
 
 SAMPLE = """<?xml version="1.0" encoding="utf-8"?>
@@ -17,3 +19,15 @@ def test_parse_outcomes(tmp_path):
     assert [r.outcome for r in results] == ["passed", "failed", "skipped"]
     assert results[1].message == "assert 1 == 2"
     assert results[0].test_id == "tests.test_a::test_ok"
+
+
+def test_xml_with_entity_tricks_is_rejected(tmp_path):
+    bad = tmp_path / "bad.xml"
+    bad.write_text(
+        '<?xml version="1.0"?>'
+        '<!DOCTYPE bomb [<!ENTITY a "lol"><!ENTITY b "&a;&a;&a;&a;">]>'
+        "<testsuites>&b;</testsuites>",
+        encoding="utf-8",
+    )
+    with pytest.raises(EntitiesForbidden):
+        parse_junit_xml(str(bad))

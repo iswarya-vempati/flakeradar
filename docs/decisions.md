@@ -74,3 +74,12 @@ Limitations:
 -> environment information is supplied through command-line labels, so incorrect labels can affect the results.
 -> A pattern shows a possible connection, not proof of the actual cause.
 -> Test-order failures and external-service problems are not checked.
+
+Decisions: Performance and Security
+-> Database index: Added an index on results.test_id to improve history lookup speed.
+-> Atomic loading: Used transactions so data is saved completely or rolled back if loading fails.
+-> XML security: Used defusedxml to protect against unsafe XML entity attacks.
+-> Input validation: Limited test IDs to 500 characters.
+-> Rate limiting: Added a sliding-window rate limiter to control excessive API requests.
+
+Limitations: Benchmarks use synthetic data, the rate limiter is stored in memory, and authentication is not included.

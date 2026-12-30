@@ -25,17 +25,23 @@ def ingest_report(
     if run_exists(conn, report_hash):
         return None
     results = parse_junit_xml(str(path))
-    run_id = add_run(
-        conn,
-        commit_sha=commit_sha,
-        python_version=python_version,
-        os_name=os_name,
-        attempt=attempt,
-        report_hash=report_hash,
-    )
-    add_results(conn, run_id, results)
+    try:
+        run_id = add_run(
+            conn,
+            commit_sha=commit_sha,
+            python_version=python_version,
+            os_name=os_name,
+            attempt=attempt,
+            report_hash=report_hash,
+            commit=False,
+        )
+        add_results(conn, run_id, results, commit=False)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     return run_id
-
+    
 
 def ingest_folder(
     conn: sqlite3.Connection,

@@ -1,4 +1,4 @@
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as ET
 
 from app.models import CaseResult
 
@@ -31,5 +31,3 @@ def parse_junit_xml(path: str) -> list[CaseResult]:
             )
         )
     return results
-
-
